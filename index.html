@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>PONG: Humano vs IA</title>
+    <style>
+        body { background: #000; color: #fff; text-align: center; font-family: 'Courier New', monospace; }
+        canvas { border: 2px solid white; display: block; margin: 20px auto; background: black; }
+    </style>
+</head>
+<body>
+    <h1>PONG: HUMANO (DER) vs IA (IZQ)</h1>
+    <canvas id="pongCanvas" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById("pongCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const paddle = { width: 10, height: 80, speed: 6 };
+        const p1 = { x: 0, y: 160, score: 0 }; // IA
+        const p2 = { x: 790, y: 160, score: 0 }; // TÚ
+        const ball = { x: 400, y: 200, dx: 5, dy: 5, radius: 8 };
+
+        const keys = {};
+        window.addEventListener("keydown", e => keys[e.key] = true);
+        window.addEventListener("keyup", e => keys[e.key] = false);
+
+        function update() {
+            // IA (P1) - Sigue la pelota
+            const centerP1 = p1.y + paddle.height / 2;
+            if (centerP1 < ball.y - 10) p1.y += paddle.speed;
+            if (centerP1 > ball.y + 10) p1.y -= paddle.speed;
+
+            // Tú (P2)
+            if (keys['ArrowUp'] && p2.y > 0) p2.y -= paddle.speed;
+            if (keys['ArrowDown'] && p2.y < canvas.height - paddle.height) p2.y += paddle.speed;
+
+            // Movimiento Pelota
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // Rebote paredes
+            if (ball.y < 0 || ball.y > canvas.height) ball.dy *= -1;
+
+            // Colisión con IA
+            if (ball.x < p1.x + paddle.width && ball.y > p1.y && ball.y < p1.y + paddle.height) {
+                ball.dx *= -1.1; 
+            }
+
+            // Colisión con TÚ
+            if (ball.x > p2.x && ball.y > p2.y && ball.y < p2.y + paddle.height) {
+                ball.dx *= -1.1;
+            }
+
+            // Puntuación
+            if (ball.x < 0) { p2.score++; reset(); }
+            if (ball.x > canvas.width) { p1.score++; reset(); }
+        }
+
+        function reset() {
+            ball.x = 400; ball.y = 200; ball.dx = 5 * (ball.dx > 0 ? -1 : 1);
+        }
+
+        function draw() {
+            ctx.fillStyle = "black"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            ctx.fillRect(p1.x, p1.y, paddle.width, paddle.height); // IA
+            ctx.fillRect(p2.x, p2.y, paddle.width, paddle.height); // TÚ
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI*2); ctx.fill();
+            ctx.font = "30px Courier"; ctx.fillText(p1.score + "  " + p2.score, 370, 50);
+        }
+
+        function loop() { update(); draw(); requestAnimationFrame(loop); }
+        loop();
+    </script>
+</body>
+</html>
